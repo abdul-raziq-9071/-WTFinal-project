@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notebook Reminder</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(to right, #4a00e0, #8e2de2);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+        
+        .app-content {
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+        
+        .note-form {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .btn {
+            background: linear-gradient(to right, #4a00e0, #8e2de2);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .notes-list {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .notes-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .notes-container {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .note-item {
+            background-color: white;
+            border-left: 4px solid #8e2de2;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            position: relative;
+        }
+        
+        .note-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+            color: #4a00e0;
+        }
+        
+        .note-content {
+            margin-bottom: 10px;
+            color: #495057;
+        }
+        
+        .note-time {
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+        
+        .delete-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+        }
+        
+        .empty-notes {
+            text-align: center;
+            padding: 20px;
+            color: #6c757d;
+            font-style: italic;
+        }
+        
+        .reminder-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            padding: 25px;
+            z-index: 1000;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            display: none;
+        }
+        
+        .popup-title {
+            color: #4a00e0;
+            margin-bottom: 10px;
+        }
+        
+        .popup-content {
+            margin-bottom: 20px;
+            color: #495057;
+        }
+        
+        .popup-close {
+            background: #4a00e0;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+        }
+        
+        .notification-status {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 15px;
+            padding: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        
+        .status-active {
+            background-color: #28a745;
+        }
+        
+        .status-inactive {
+            background-color: #dc3545;
+        }
+        
+        @media (max-width: 600px) {
+            .app-content {
+                padding: 15px;
+            }
+            
+            .note-form, .notes-list {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Notebook Reminder</h1>
+            <p class="subtitle">Save your notes and get reminded on time - even in other tabs!</p>
+        </header>
+        
+        <div class="app-content">
+            <div class="note-form">
+                <h2>Add New Note</h2>
+                <form id="noteForm">
+                    <div class="form-group">
+                        <label for="noteTitle">Title</label>
+                        <input type="text" id="noteTitle" placeholder="Enter note title" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="noteContent">Content</label>
+                        <textarea id="noteContent" placeholder="Enter your note content" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="reminderTime">Reminder Time</label>
+                        <input type="datetime-local" id="reminderTime" required>
+                    </div>
+                    
+                    <button type="submit" class="btn">Save Note</button>
+                </form>
+                
+                <div class="notification-status">
+                    <div>
+                        <span id="notificationIcon" class="status-indicator status-inactive"></span>
+                        <span id="notificationStatus">Notifications: Not enabled</span>
+                    </div>
+                    <button type="button" id="enableNotifications" class="btn">Enable Notifications</button>
+                </div>
+            </div>
+            
+            <div class="notes-list">
+                <div class="notes-header">
+                    <h2>Your Notes</h2>
+                    <button id="clearAllBtn" class="btn">Clear All</button>
+                </div>
+                
+                <div class="notes-container" id="notesContainer">
+                    <!-- Notes will be displayed here -->
+                    <div class="empty-notes">No notes yet. Add your first note above!</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Reminder Popup -->
+    <div class="overlay" id="overlay"></div>
+    <div class="reminder-popup" id="reminderPopup">
+        <h3 class="popup-title">Reminder!</h3>
+        <p class="popup-content" id="popupContent"></p>
+        <button class="popup-close" id="popupClose">OK</button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const noteForm = document.getElementById('noteForm');
+            const noteTitle = document.getElementById('noteTitle');
+            const noteContent = document.getElementById('noteContent');
+            const reminderTime = document.getElementById('reminderTime');
+            const notesContainer = document.getElementById('notesContainer');
+            const clearAllBtn = document.getElementById('clearAllBtn');
+            const reminderPopup = document.getElementById('reminderPopup');
+            const popupContent = document.getElementById('popupContent');
+            const popupClose = document.getElementById('popupClose');
+            const overlay = document.getElementById('overlay');
+            const enableNotificationsBtn = document.getElementById('enableNotifications');
+            const notificationStatus = document.getElementById('notificationStatus');
+            const notificationIcon = document.getElementById('notificationIcon');
+            
+            // Set minimum datetime to current time
+            const now = new Date();
+            const timeString = now.toISOString().slice(0, 16);
+            reminderTime.min = timeString;
+            
+            // Load notes from localStorage
+            let notes = JSON.parse(localStorage.getItem('notes')) || [];
+            
+            // Notification permission state
+            let notificationPermission = Notification.permission;
+            updateNotificationStatus();
+            
+            // Request notification permission
+            enableNotificationsBtn.addEventListener('click', function() {
+                if (notificationPermission === 'default') {
+                    Notification.requestPermission().then(permission => {
+                        notificationPermission = permission;
+                        updateNotificationStatus();
+                        if (permission === 'granted') {
+                            showNotification('Notifications enabled!', 'You will now receive reminders even in other tabs.');
+                        }
+                    });
+                } else if (notificationPermission === 'denied') {
+                    alert('Notifications are blocked. Please enable them in your browser settings.');
+                }
+            });
+            
+            // Update notification status display
+            function updateNotificationStatus() {
+                if (notificationPermission === 'granted') {
+                    notificationStatus.textContent = 'Notifications: Enabled';
+                    notificationIcon.className = 'status-indicator status-active';
+                    enableNotificationsBtn.textContent = 'Notifications Enabled';
+                    enableNotificationsBtn.disabled = true;
+                } else if (notificationPermission === 'denied') {
+                    notificationStatus.textContent = 'Notifications: Blocked';
+                    notificationIcon.className = 'status-indicator status-inactive';
+                    enableNotificationsBtn.textContent = 'Enable in Browser Settings';
+                    enableNotificationsBtn.disabled = true;
+                } else {
+                    notificationStatus.textContent = 'Notifications: Not enabled';
+                    notificationIcon.className = 'status-indicator status-inactive';
+                    enableNotificationsBtn.textContent = 'Enable Notifications';
+                    enableNotificationsBtn.disabled = false;
+                }
+            }
+            
+            // Display notes
+            function displayNotes() {
+                if (notes.length === 0) {
+                    notesContainer.innerHTML = '<div class="empty-notes">No notes yet. Add your first note above!</div>';
+                    return;
+                }
+                
+                notesContainer.innerHTML = '';
+                notes.forEach((note, index) => {
+                    const noteElement = document.createElement('div');
+                    noteElement.className = 'note-item';
+                    noteElement.innerHTML = `
+                        <div class="note-title">${note.title}</div>
+                        <div class="note-content">${note.content}</div>
+                        <div class="note-time">Reminder: ${formatDateTime(note.reminderTime)}</div>
+                        <button class="delete-btn" data-index="${index}">×</button>
+                    `;
+                    notesContainer.appendChild(noteElement);
+                });
+                
+                // Add event listeners to delete buttons
+                document.querySelectorAll('.delete-btn').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const index = parseInt(this.getAttribute('data-index'));
+                        deleteNote(index);
+                    });
+                });
+            }
+            
+            // Format date and time for display
+            function formatDateTime(dateTimeString) {
+                const date = new Date(dateTimeString);
+                return date.toLocaleString();
+            }
+            
+            // Save note
+            noteForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const newNote = {
+                    title: noteTitle.value,
+                    content: noteContent.value,
+                    reminderTime: reminderTime.value,
+                    id: Date.now(), // Using timestamp as ID
+                    notified: false // Track if we've shown notification for this note
+                };
+                
+                notes.push(newNote);
+                localStorage.setItem('notes', JSON.stringify(notes));
+                
+                // Reset form
+                noteForm.reset();
+                
+                // Update display
+                displayNotes();
+                
+                // Show confirmation
+                alert('Note saved successfully!');
+            });
+            
+            // Delete note
+            function deleteNote(index) {
+                if (confirm('Are you sure you want to delete this note?')) {
+                    notes.splice(index, 1);
+                    localStorage.setItem('notes', JSON.stringify(notes));
+                    displayNotes();
+                }
+            }
+            
+            // Clear all notes
+            clearAllBtn.addEventListener('click', function() {
+                if (confirm('Are you sure you want to delete all notes?')) {
+                    notes = [];
+                    localStorage.setItem('notes', JSON.stringify(notes));
+                    displayNotes();
+                }
+            });
+            
+            // Show reminder popup
+            function showReminder(title, content) {
+                popupContent.textContent = `${title}: ${content}`;
+                reminderPopup.style.display = 'block';
+                overlay.style.display = 'block';
+                
+                // Also play a sound if available
+                playNotificationSound();
+            }
+            
+            // Play notification sound
+            function playNotificationSound() {
+                // Create a simple notification sound using the Web Audio API
+                try {
+                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    oscillator.frequency.value = 800;
+                    oscillator.type = 'sine';
+                    
+                    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 1);
+                    
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 1);
+                } catch (e) {
+                    console.log('Web Audio API not supported');
+                }
+            }
+            
+            // Show browser notification
+            function showNotification(title, body) {
+                if (notificationPermission === 'granted') {
+                    const notification = new Notification('Notebook Reminder', {
+                        body: `${title}: ${body}`,
+                        icon: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiM0YTAwZTAiLz4KPHBhdGggZD0iTTM0IDI0SDUwIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjIiLz4KPHBhdGggZD0iTTM0IDMySDUwIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjIiLz4KPHBhdGggZD0iTTM0IDQwSDUwIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjIiLz4KPHBhdGggZD0iTTE4IDI0SDI2IiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjIiLz4KPHBhdGggZD0iTTE4IDMySDI2IiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjIiLz4KPHBhdGggZD0iTTE4IDQwSDI2IiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjIiLz4KPHBhdGggZD0iTTE0IDE2SDUwIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjIiLz4KPHBhdGggZD0iTTE0IDQ4SDUwIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjIiLz4KPC9zdmc+',
+                        tag: 'notebook-reminder'
+                    });
+                    
+                    notification.onclick = function() {
+                        window.focus();
+                        this.close();
+                    };
+                    
+                    // Auto close after 10 seconds
+                    setTimeout(() => {
+                        notification.close();
+                    }, 10000);
+                }
+            }
+            
+            // Close reminder popup
+            popupClose.addEventListener('click', function() {
+                reminderPopup.style.display = 'none';
+                overlay.style.display = 'none';
+            });
+            
+            // Check for reminders
+            function checkReminders() {
+                const now = new Date();
+                
+                notes.forEach((note, index) => {
+                    const reminderDate = new Date(note.reminderTime);
+                    
+                    // If reminder time is within the next minute and not yet notified
+                    if (reminderDate <= now && reminderDate > new Date(now.getTime() - 60000) && !note.notified) {
+                        // Mark as notified
+                        notes[index].notified = true;
+                        localStorage.setItem('notes', JSON.stringify(notes));
+                        
+                        // Show notification (works even in other tabs)
+                        showNotification(note.title, note.content);
+                        
+                        // Show popup if user is on this tab
+                        if (!document.hidden) {
+                            showReminder(note.title, note.content);
+                        }
+                    }
+                });
+            }
+            
+            // Initial display of notes
+            displayNotes();
+            
+            // Check for reminders every minute
+            setInterval(checkReminders, 60000);
+            
+            // Also check immediately on page load
+            checkReminders();
+            
+            // Listen for page visibility changes
+            document.addEventListener('visibilitychange', function() {
+                if (!document.hidden) {
+                    // Page is visible again, check if any reminders were missed
+                    checkReminders();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
